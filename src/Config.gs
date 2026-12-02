@@ -33,6 +33,12 @@ const Config = (function () {
     WHATSAPP_UPDATE: 'WhatsApp Update'
   };
 
+  const VERIFICATION_STATUS = {
+    EMPLOYEE_CONFIRMED: 'Employee-Confirmed (Unverified)',
+    INDEPENDENTLY_VERIFIED: 'Independently Verified (WhatsApp Proof)',
+    TICKET_LOGGED: 'Portal Ticket ID Provided'
+  };
+
   const FREQUENCY = {
     DAILY: 'Daily',
     WEEKLY: 'Every 7 Days',
@@ -51,10 +57,11 @@ const Config = (function () {
   const LAYOUT = {
     PENDING_HEADER_ROW: 7,
     PENDING_DATA_START_ROW: 8,
-    DASHBOARD_SUMMARY_HEADER_ROW: 4,
-    DASHBOARD_SUMMARY_START_ROW: 5,
-    DASHBOARD_QUEUE_HEADER_ROW: 12,
-    DASHBOARD_QUEUE_START_ROW: 13,
+    DASHBOARD_KPI_ROW: 4,
+    DASHBOARD_SUMMARY_HEADER_ROW: 7,
+    DASHBOARD_SUMMARY_START_ROW: 8,
+    DASHBOARD_QUEUE_HEADER_ROW: 15,
+    DASHBOARD_QUEUE_START_ROW: 16,
     MASTER_HEADER_ROW: 4,
     MASTER_DATA_START_ROW: 5,
     LOG_HEADER_ROW: 4,
@@ -79,6 +86,7 @@ const Config = (function () {
       'Mark Done',
       'Completed By',
       'Completed At',
+      'Verification Status',
       'Alert / Ack Status',
       'Manager Ack',
       'Manager Alert Sent At',
@@ -131,6 +139,7 @@ const Config = (function () {
       'Proof Type',
       'Ticket ID / Proof',
       'Completion Channel',
+      'Verification Status',
       'SLA Status',
       'Manager Alerted',
       'Manager Acknowledged'
@@ -155,18 +164,18 @@ const Config = (function () {
   };
 
   const DEFAULT_SETTINGS = [
-    ['MANAGER_NAME', 'Operations Manager', 'Manager display name'],
-    ['MANAGER_EMAIL', 'manager@gmail.com', 'Manager Gmail for alerts'],
-    ['LEADERSHIP_NAME', 'Founder / Leadership', 'Leadership display name'],
-    ['LEADERSHIP_EMAIL', 'leadership@gmail.com', 'Leadership Gmail for escalations'],
-    ['WORKING_DAYS', 'Mon,Tue,Wed,Thu,Fri', 'Working days for Daily tasks'],
-    ['DEFAULT_ALERT_DELAY_HOURS', '1', 'Hours after Due Time for Manager Alert'],
-    ['MANAGER_ACK_SLA_HOURS', '4', 'Hours for Manager Ack before escalation'],
-    ['DEFAULT_ESCALATION_DELAY_HOURS', '24', 'Hours after alert for Leadership Escalation'],
-    ['EMAIL_NOTIFICATIONS_ENABLED', 'FALSE', 'Set TRUE after updating real Gmail addresses'],
-    ['ARCHIVE_COMPLETED_AFTER_DAYS', '1', 'Days before completed rows archive'],
-    ['WEB_APP_URL', '', 'Deployed Web App URL'],
-    ['TIMEZONE', 'Asia/Kolkata', 'Operational timezone']
+    ['MANAGER_NAME', 'Operations Manager', 'Name shown in alert emails and acknowledgement logs'],
+    ['MANAGER_EMAIL', 'amanydv1106+manager@gmail.com', 'Primary recipient for same-day pending task alerts'],
+    ['LEADERSHIP_NAME', 'Founder / Leadership', 'Name shown in leadership escalation emails'],
+    ['LEADERSHIP_EMAIL', 'amanydv1106+leadership@gmail.com', 'Recipient for unresolved or unacknowledged escalations'],
+    ['WORKING_DAYS', 'Mon,Tue,Wed,Thu,Fri', 'Working days for Daily tasks (3-letter weekday names, comma-separated)'],
+    ['DEFAULT_ALERT_DELAY_HOURS', '1', 'Fallback hours after Due Time before sending Manager Alert'],
+    ['MANAGER_ACK_SLA_HOURS', '4', 'Hours manager has to acknowledge alert before escalation if still unresolved'],
+    ['DEFAULT_ESCALATION_DELAY_HOURS', '24', 'Fallback hours after Manager Alert before escalating to Leadership'],
+    ['EMAIL_NOTIFICATIONS_ENABLED', 'TRUE', 'Set FALSE for dry-run mode (logs events without sending emails)'],
+    ['ARCHIVE_COMPLETED_AFTER_DAYS', '1', 'Days to keep Completed rows visible in Pending Tasks before rollover'],
+    ['WEB_APP_URL', 'https://script.google.com/macros/s/AKfycbxoJOJBS-X1nc8T0R3FbJjvZ-NgrwGCBRuaEagaSkJzW0KlJfo-kVDjSKK8kbyWmam5/exec', 'Deployed Apps Script Web App URL for 1-click Email Ack, Dashboard & Check-in'],
+    ['TIMEZONE', 'Asia/Kolkata', 'Operational timezone for due dates and SLA timers']
   ];
 
   const DEFAULT_TASKS = [
@@ -257,10 +266,14 @@ const Config = (function () {
     WHITE: '#FFFFFF',
     GREEN_BG: '#DCFCE7',
     GREEN_FG: '#166534',
+    YELLOW_BG: '#FEF9C3',
+    YELLOW_FG: '#854D0E',
     BLUE_BG: '#DBEAFE',
     BLUE_FG: '#1E40AF',
-    AMBER_BG: '#FEF3C7',
-    AMBER_FG: '#92400E',
+    AMBER_BG: '#FFEDD5',
+    AMBER_FG: '#9A3412',
+    ORANGE_BG: '#FFEDD5',
+    ORANGE_FG: '#9A3412',
     RED_BG: '#FEE2E2',
     RED_FG: '#991B1B',
     SLATE_BG: '#F1F5F9',
@@ -272,6 +285,7 @@ const Config = (function () {
     STATUS,
     ALERT_STATUS,
     PROOF_TYPE,
+    VERIFICATION_STATUS,
     FREQUENCY,
     EVENT_TYPE,
     LAYOUT,

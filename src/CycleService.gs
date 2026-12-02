@@ -131,6 +131,7 @@ const CycleService = (function () {
           'Mark Done': false,
           'Completed By': '',
           'Completed At': '',
+          'Verification Status': '',
           'Alert / Ack Status': Config.ALERT_STATUS.NONE,
           'Manager Ack': false,
           'Manager Alert Sent At': '',

@@ -5,7 +5,7 @@
 
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu('Allo Ops Tracker')
+    .createMenu('AI Operations Tracker')
     .addItem('Sync Pending Cycles Now', 'menuSyncCycles')
     .addItem('Run SLA & Escalation Check', 'menuRunSLACheck')
     .addSeparator()
@@ -166,7 +166,7 @@ function menuInstallTriggers() {
 function menuInitializeWorkbook() {
   SetupService.initializeWorkbook(true);
   SpreadsheetApp.getActiveSpreadsheet().toast(
-    'Allo Innoware Recurring Task Tracker initialized.',
+    'AI Operations Recurring Task Tracker initialized.',
     'Setup Complete',
     5
   );

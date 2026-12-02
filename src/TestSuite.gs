@@ -1,6 +1,6 @@
 /**
  * Automated verification suite covering all 8 assignment test scenarios.
- * Can be run inside Google Sheets (Menu: Allo Ops Tracker -> Run All 8 Verification Tests)
+ * Can be run inside Google Sheets (Menu: AI Operations Tracker -> Run All 8 Verification Tests)
  * or locally via Node.js test harness.
  */
 const TestSuite = (function () {
@@ -15,8 +15,8 @@ const TestSuite = (function () {
     }
 
     function executeCase(id, name, fn) {
-      // Freshly reset workbook for deterministic isolation and force dry-run email mode
-      SetupService.initializeWorkbook(true);
+      // Fast isolated reset anchored to baseDate and force dry-run email mode
+      SetupService.resetRuntimeStateForTest(baseDate);
       SheetRepository.setSetting('EMAIL_NOTIFICATIONS_ENABLED', 'FALSE');
       const startMs = Date.now();
       try {
@@ -85,15 +85,21 @@ const TestSuite = (function () {
       const openDaily = TaskService.getOpenDailyTasks();
       assert(openDaily.length === 1 && openDaily[0].taskId === 'TSK-001', 'Expected 1 open Daily task.');
 
-      const res = WebAppHandler.submitDailyCheckIn(openDaily[0].cycleId, 'Posted daily dispatch update in Ops WA group');
+      const res = WebAppHandler.submitDailyCheckIn(openDaily[0].cycleId, 'Posted daily dispatch update in Ops WA group', new Date(2026, 11, 1, 10, 30, 0));
       assert(res.ok && res.nextDueDate === '2026-12-02', 'Expected next daily due date 2026-12-02, got ' + res.nextDueDate);
+      assert(res.verificationStatus === Config.VERIFICATION_STATUS.EMPLOYEE_CONFIRMED, 'Expected Employee-Confirmed verification status.');
+
+      // Verify independent WhatsApp proof distinction on next working day
+      CycleService.syncCycles(new Date(2026, 11, 2, 9, 0, 0));
+      const res2 = TaskService.completeTaskByCycleId('TSK-001_2026-12-02', 'https://wa.me/12345?text=ops-update', 'Employee A', '1-Click Daily Check-In', new Date(2026, 11, 2, 10, 15, 0));
+      assert(res2.ok && res2.verificationStatus === Config.VERIFICATION_STATUS.INDEPENDENTLY_VERIFIED, 'Expected Independently Verified status when WA link provided.');
 
       // Saturday 2026-12-05 should NOT spawn a daily cycle (Working Days = Mon..Fri)
       CycleService.syncCycles(new Date(2026, 11, 5, 9, 0, 0));
       const satPending = SheetRepository.readTable(Config.SHEETS.PENDING_TASKS, Config.LAYOUT.PENDING_HEADER_ROW).rows;
       const hasSat = satPending.some(function (r) { return r['Cycle ID'] === 'TSK-001_2026-12-05'; });
       assert(!hasSat, 'Saturday should not spawn a working-day Daily task.');
-      return '1-Click Check-In completed TSK-001 with WA summary; Saturday (2026-12-05) skipped cleanly.';
+      return '1-Click Check-In recorded Employee-Confirmed vs Independently Verified WA proof; Saturday (2026-12-05) skipped cleanly.';
     });
 
     // Test 4: Same-day manager alert
@@ -235,6 +241,7 @@ const TestSuite = (function () {
       .setBackground(T.INDIGO).setFontColor(T.WHITE).setFontFamily(T.FONT_FAMILY).setFontSize(10).setFontWeight('bold')
       .setVerticalAlignment('middle');
     sheet.setRowHeight(4, 30);
+    sheet.setFrozenRows(4);
 
     const rows = results.map(function (r) {
       return [r.id, r.name, r.status, r.durationMs, r.evidence];

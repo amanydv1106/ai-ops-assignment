@@ -1,123 +1,124 @@
-# Allo Innoware — Recurring Task Tracking, Pending Reports & Escalation System
+# ALLO INNOWARE — Recurring Task Tracking, Pending Reports & Escalation Automation
 
-A clean, modular Google Sheets + Google Apps Script system for managing recurring operational tasks (Daily, 7-day, 15-day, 30-day) with single-point employee updates, automated cycle rollovers, same-day manager alerts, manager acknowledgement tracking, and SLA-based leadership escalation.
-
----
-
-## 1. Architecture & File Structure
-
-Each responsibility lives in its own focused module under `src/`:
-
-| File | Responsibility |
-| :--- | :--- |
-| `src/Config.gs` | Sheet names, column schemas, status constants, default tasks/settings, and UI theme palette. |
-| `src/DateUtils.gs` | Timezone-safe date math, working-day checks, next-due calculations, and `Cycle ID` generation. |
-| `src/SheetRepository.gs` | Header-mapped Google Sheets read/write helpers and `LockService` concurrency guard. |
-| `src/CycleService.gs` | Recurring cycle generation, idempotent rollover, status evaluation, and archiving. |
-| `src/TaskService.gs` | Single-point completion logic, Ticket ID validation, Daily check-in proof handling, and `Completion Log` writes. |
-| `src/EscalationService.gs` | SLA timer engine (Same-Day Manager Alert, Manager Ack tracking, Leadership Escalation) and HMAC Ack tokens. |
-| `src/NotificationService.gs` | HTML email rendering and `MailApp` dispatch with safe dry-run mode. |
-| `src/WebAppHandler.gs` | HTTP `doGet` handler for 1-Click Manager Acknowledge (`?action=ack`) and 1-Click Daily Check-In (`?action=checkin`). |
-| `src/DailyCheckIn.html` | Mobile-friendly 1-click UI for confirming WhatsApp daily updates. |
-| `src/AckPage.html` | Clean confirmation page rendered when a manager clicks "Acknowledge" from an alert email. |
-| `src/SetupService.gs` | One-click workbook builder (creates tabs, KPI formulas, validations, filters, and conditional formatting). |
-| `src/TestSuite.gs` | Automated end-to-end verification suite covering Tests 1–8 directly inside Google Sheets. |
-| `src/Main.gs` | Custom menu (`Allo Ops Tracker`), `onEdit` single-point router, and scheduled trigger installer. |
-| `tests/run-local-tests.js` | Node.js local verification harness (`npm test`) exercising all `.gs` modules. |
+A Google Sheets and Google Apps Script automation system for tracking recurring operational tasks (Daily, 7-day, 15-day, 30-day) with single-point employee updates, automated cycle rollovers, same-day manager alerts, manager acknowledgement tracking, and SLA-based leadership escalation.
 
 ---
 
-## 2. Google Sheet Tabs
+## 1. Live System Links
 
-1. **`Pending Tasks`** *(Primary Employee Operating View)*
-   - Employees filter by **Assigned To** using the built-in table filter.
-   - **Single-point completion**: Enter `Ticket ID / Proof` (for Portal tasks) or check `Mark Done` (for Daily tasks) directly in the highlighted blue columns.
-   - Automatically updates `Status`, `Completed By`, `Completed At`, writes to `Completion Log`, and schedules `Next Due Date` in `Task Master`.
-2. **`Manager Dashboard`**
-   - Top section uses live `COUNTIFS` / `COUNTIF` formulas to show every team member's `Due Today`, `Overdue`, `Escalated`, and `Completed` counts at a glance.
-   - Bottom section lists all overdue/alerted/escalated items with a `Manager Ack` checkbox and `Manager Notes` column.
-3. **`Task Master`**
-   - Master registry of recurring tasks (`Daily Operations Update`, `Portal Task A`, `Portal Task B`, `Portal Task C`), frequencies, due times, proof rules, and SLA delays.
-4. **`Completion Log`**
-   - Immutable audit trail of every closed cycle (`Cycle ID`, `Completed By`, `Completed At`, `Ticket ID / Proof`, `SLA Status`, `Manager Alerted`, `Manager Acknowledged`).
-5. **`Escalation Log`**
-   - Audit trail of every `Manager Alert`, `Manager Acknowledged`, `Leadership Escalation`, and `Resolved After Alert` event.
-6. **`Settings`**
-   - Editable configuration for Manager/Leadership emails, working days, SLA windows, Web App URL, and `EMAIL_NOTIFICATIONS_ENABLED`.
+- **Google Spreadsheet:** https://docs.google.com/spreadsheets/d/1XYkZYEXO7JUg7SwrrRL_EKOpFVxNqlom3w-JadU_beA/edit
+- **Bound Apps Script:** https://script.google.com/d/1jTaEQVp3HjbqStAbnp6JWzhpSF2b2F2L1ZU9eLOqo6q8F8Wl9XDVGFGM/edit
+- **Deployed Web App:**
+  - **Operations Dashboard:** https://script.google.com/macros/s/AKfycbxoJOJBS-X1nc8T0R3FbJjvZ-NgrwGCBRuaEagaSkJzW0KlJfo-kVDjSKK8kbyWmam5/exec?action=dashboard
+  - **1-Click Daily Check-In:** https://script.google.com/macros/s/AKfycbxoJOJBS-X1nc8T0R3FbJjvZ-NgrwGCBRuaEagaSkJzW0KlJfo-kVDjSKK8kbyWmam5/exec?action=checkin
+  - **1-Click Manager Ack (Email Link):** `<WEB_APP_URL>?action=ack&cycleId=<CYCLE_ID>&token=<HMAC_TOKEN>`
 
 ---
 
-## 3. Proposed Daily Task Completion Method (No Ticket ID)
+## 2. Project Structure
 
-**Problem:** Daily operational updates (e.g., sharing a status update in a WhatsApp group) do not naturally produce a portal Ticket ID. Furthermore, Meta's official WhatsApp Cloud API does not allow bots to read standard group chats, and unofficial scrapers risk account bans.
-
-**Solution (Zero Cost, Minimum Friction):**
-1. **Standard Action:** Employee A posts the daily update in the team WhatsApp group as usual.
-2. **1-Click Confirmation (2 options, zero duplicate data entry):**
-   - **Option A (Mobile — Recommended):** Tap the **1-Click Daily Check-In** Web App link pinned in the WhatsApp group description. It pre-selects today's `Daily Operations Update` and records completion (plus an optional 1-line summary) in one tap.
-   - **Option B (Desktop Sheet):** Check the `Mark Done` checkbox on `Pending Tasks`. The system automatically fills `"WhatsApp update confirmed (<timestamp>)"`, closes today's cycle, and schedules the next working day.
-
----
-
-## 4. SLA & Escalation Timing Logic (Test 7)
-
-| Stage | Trigger Timing | Condition | Action & Anti-Spam Rule |
-| :--- | :--- | :--- | :--- |
-| **Cutoff** | Task `Due Time` (e.g., `11:00` Daily, `17:00` Portal) | Not completed by `Due Time` | Status turns `Overdue`. |
-| **Stage 1: Same-Day Manager Alert** | `Due Time + 1 hour` (`12:00` Daily / `18:00` Portal) | Still open & `Manager Alert Sent At` is blank | Sends 1 consolidated HTML email to Manager with 1-click **Acknowledge** button. Stamps `Manager Alert Sent At` so it never repeats for that cycle. |
-| **Manager Review** | Within `4 hours` of alert (`MANAGER_ACK_SLA_HOURS`) | Manager clicks email **Acknowledge** or checks `Manager Ack` | Logs `Manager Acknowledged` timestamp + reviewer in `Escalation Log`. |
-| **Stage 2A: Unack Escalation** | `Alert Sent At + 4 hours` | Manager has **not** acknowledged AND task is still open | Escalates to Leadership (`Escalated At` stamped once per cycle). |
-| **Stage 2B: Unresolved Escalation** | `Alert Sent At + 4h` (Daily) or `+ 24h` (7/15/30-day) | Task still unresolved even if Manager acknowledged | Escalates to Leadership (`Escalated At` stamped once per cycle). |
-
-**Why this timing works:**
-- The **1-hour buffer** after cutoff avoids false-positive alerts when an employee is wrapping up a few minutes late, while ensuring the manager receives the alert **on the same working day**.
-- The **4-hour Manager Ack SLA** catches silent misses where neither employee nor manager noticed the alert.
-- The **24-hour resolution window** for multi-day portal tasks gives external ticket workflows time to settle before involving leadership, whereas **Daily tasks escalate same-day (+4h)** so daily ops blockers don't carry into tomorrow.
-- **Zero Duplicate Guarantee:** Every cycle uses a deterministic key (`<TaskID>_<YYYY-MM-DD>`), guarded by `LockService` and timestamp checks (`Manager Alert Sent At`, `Manager Ack At`, `Escalated At`, and `Completion Log` uniqueness).
-
----
-
-## 5. Setup Instructions (Google Sheets)
-
-### Option A — Deploy with `clasp`
-1. Create a new Google Sheet and open **Extensions → Apps Script** to copy its Script ID from **Project Settings**.
-2. Copy `.clasp.json.example` to `.clasp.json` and paste your `scriptId`.
-3. Run `clasp push` (with `rootDir` set to `src`).
-
-### Option B — Manual Copy-Paste (No CLI needed)
-1. Create a blank Google Sheet.
-2. Open **Extensions → Apps Script**.
-3. Create matching script/HTML files for every file in `src/` (and enable `appsscript.json` under Project Settings → Show `"appsscript.json"` manifest file).
-4. Save and reload the Google Sheet.
-
-### First-Time Initialization
-1. From the sheet menu, click **Allo Ops Tracker → Initialize / Reset Workbook**.
-2. Update `MANAGER_EMAIL`, `LEADERSHIP_EMAIL`, and team emails in **`Settings`** and **`Task Master`**.
-3. Click **Allo Ops Tracker → Install Automatic Triggers** to activate the 30-minute SLA & cycle sync job.
-4. *(Optional for 1-Click Email Ack & Mobile Check-In)* Click **Deploy → New deployment → Web app** (`Execute as: Me`, `Who has access: Anyone`), then paste the Web App URL into `Settings -> WEB_APP_URL`.
-
----
-
-## 6. Interactive Operations Dashboard (Live Demo)
-
-You can inspect and demonstrate the entire workflow locally in a browser using the built-in dashboard (powered by the exact `src/*.gs` modules via a lightweight Apps Script browser runtime):
-
-```bash
-npm run dashboard
+```text
+Assignment/
+├── .clasp.json                  # Bound Google Apps Script & Spreadsheet project IDs
+├── .gitignore                   # Git ignore rules
+├── package.json                 # Local test script (`npm test`)
+├── README.md                    # Architecture, SLA logic, setup & test guide
+├── src/
+│   ├── appsscript.json          # Apps Script V8 manifest (Asia/Kolkata timezone, Web App config)
+│   ├── Config.gs                # Sheet names, schemas, statuses, default tasks/settings, colors
+│   ├── DateUtils.gs             # Timezone-safe date math, working-day checks, Cycle ID builder
+│   ├── SheetRepository.gs       # Header-mapped Google Sheets I/O with LockService concurrency guard
+│   ├── CycleService.gs          # Recurring cycle generation, status updates, and auto-rollover
+│   ├── TaskService.gs           # Single-point completion, Ticket ID validation, verification status
+│   ├── EscalationService.gs     # Same-day Manager Alerts, HMAC Ack, Leadership Escalations
+│   ├── NotificationService.gs   # HTML email builder and MailApp dispatch
+│   ├── SetupService.gs          # Workbook initializer (tabs, KPIs, chart, validations, protections)
+│   ├── WebAppHandler.gs         # HTTP doGet & dashboard/check-in/ack handlers
+│   ├── Dashboard.html           # Apps Script Web App Operations Dashboard UI
+│   ├── DailyCheckIn.html        # Mobile-friendly 1-Click Daily WhatsApp Check-In UI
+│   ├── AckPage.html             # Manager email acknowledgement confirmation UI
+│   ├── TestSuite.gs             # Automated 8-test verification suite (`Test Report` sheet)
+│   └── Main.gs                  # `onOpen` menu, `onEdit` single-point router, trigger installer
+└── tests/
+    ├── gas-mock.js              # In-memory Google Apps Script mock for offline verification
+    └── run-local-tests.js       # Node.js verification runner (`npm test`)
 ```
 
-Then open `http://127.0.0.1:4173/dashboard/` (or open `dashboard/index.html` directly). From the dashboard you can:
-- Complete Portal tasks with a Ticket ID or complete the Daily task via **1-Click WA Done** from a single view.
-- Advance the simulated clock (`+1h`, `+4h`, `+1d`, `+7d`) to trigger same-day Manager Alerts, Manager Acknowledgements, Leadership Escalations, and next-cycle spawning.
-- Inspect the live HTML emails generated by `NotificationService.gs` and click **Acknowledge** directly inside the email preview.
-- Run all 8 verification tests from the **8-Test Suite** tab.
+---
+
+## 3. Google Sheet Tabs & Design
+
+1. **`Pending Tasks`** *(Employee Single-Point Operating View)*
+   - Built-in AutoFilter on Row 7 allows filtering by `Assigned To`.
+   - Employees enter `Ticket ID / Proof` (Portal tasks) or check `Mark Done` (Daily tasks) in the highlighted blue columns without editing any other tab.
+   - `onEdit` automatically stamps `Completed By`, `Completed At`, `Verification Status`, appends to `Completion Log`, updates `Task Master` (`Next Due Date`), and refreshes `Manager Dashboard`.
+   - Formula and system-managed columns are protected with warning-only locks.
+2. **`Manager Dashboard`**
+   - Top KPI bar displays **Total Tasks**, **Pending / Due**, **Completed**, **Overdue**, **Escalated**, and **Completion %**.
+   - Team Summary matrix shows employee-wise pending, overdue, escalated, acknowledged, and completed counts plus completion %.
+   - Embedded **Employee-Wise Task Status** column chart visualizes workload and SLA health.
+   - Attention Queue lists overdue/alerted/escalated tasks with `Manager Ack` checkboxes and `Manager Notes`.
+3. **`Task Master`**
+   - Configures `Daily Operations Update` (Daily, working days), `Portal Task A` (7 days), `Portal Task B` (15 days), and `Portal Task C` (30 days).
+4. **`Completion Log`**
+   - Immutable audit log recording `Cycle ID`, `Completed By`, `Completed At`, `Ticket ID / Proof`, `Completion Channel`, `Verification Status`, `SLA Status`, `Manager Alerted`, and `Manager Acknowledged`.
+5. **`Escalation Log`**
+   - Audit trail of `Manager Alert`, `Manager Acknowledged`, `Leadership Escalation`, and `Resolved After Alert` events.
+6. **`Settings`**
+   - Stores Manager/Leadership emails, working days (`Mon,Tue,Wed,Thu,Fri`), SLA delays, `EMAIL_NOTIFICATIONS_ENABLED`, `WEB_APP_URL`, and `TIMEZONE` (`Asia/Kolkata`).
+7. **`Test Report`**
+   - Live execution results (`PASS`/`FAIL` and observed evidence) for all 8 assignment test cases.
+
+**Status Color Coding:**
+- Dark Blue (`#1E3A8A` / `#0F172A`): Headers & banners
+- Green: `Completed` / `Manager Acknowledged` / `On Track`
+- Yellow: `Pending` / `Due Today`
+- Red: `Overdue` / `Manager Alerted` / `Action Needed`
+- Orange: `Escalated` / `Escalated to Leadership`
 
 ---
 
-## 7. Running Verification Tests (Tests 1–8)
+## 4. Daily Task Completion & Verification Method
 
-- **Inside Google Sheets:** Click **Allo Ops Tracker → Run All 8 Verification Tests**. Results appear in the **`Test Report`** sheet.
-- **Locally in Node.js:**
+Daily tasks (e.g., sharing an update in a WhatsApp group) do not produce a portal Ticket ID.
+
+- **Employee Workflow (Minimum Effort):**
+  1. Employee A shares the update in the WhatsApp group as usual.
+  2. Employee A confirms completion in one click via the **1-Click Daily Check-In** Web App (`?action=checkin`) or by checking `Mark Done` in **`Pending Tasks`**.
+- **Employee-Confirmed vs Independently Verified:**
+  - Confirming via checkbox or 1-Click Check-In with a text note records `Verification Status` = **`Employee-Confirmed (Unverified)`**.
+  - Providing an independent WhatsApp message permalink or verified tag (`https://wa.me/...`, `https://chat.whatsapp.com/...`, `wa-msg:`, or `[verified]`) records `Verification Status` = **`Independently Verified (WhatsApp Proof)`**.
+  - Portal tasks record **`Portal Ticket ID Provided`**.
+
+---
+
+## 5. SLA & Escalation Timing Logic
+
+| Stage | Timing | Condition | Action & Duplicate Prevention |
+| :--- | :--- | :--- | :--- |
+| **Due Cutoff** | `11:00` (Daily) / `17:00` (Portal) | Task still open past `Due Time` | Status updates to `Overdue`. |
+| **Stage 1: Same-Day Manager Alert** | `Due Time + 1 hour` (`12:00` / `18:00`) | Open & `Manager Alert Sent At` blank | Sends 1 consolidated HTML email to Manager with a signed **Acknowledge** button; stamps `Manager Alert Sent At`. |
+| **Manager Review** | Within `4 hours` (`MANAGER_ACK_SLA_HOURS`) | Manager clicks email link or checks `Manager Ack` | Stamps `Manager Ack At` and logs `Manager Acknowledged` in `Escalation Log`. |
+| **Stage 2A: Unack Escalation** | `Alert Sent At + 4 hours` | Unacknowledged & still unresolved | Escalates to Leadership once; stamps `Escalated At`. |
+| **Stage 2B: Unresolved Escalation** | `Alert Sent At + 4h` (Daily) / `+24h` (Portal) | Unresolved even after acknowledgement | Escalates to Leadership once; stamps `Escalated At`. |
+
+Every cycle uses a deterministic `Cycle ID` (`<TaskID>_<YYYY-MM-DD>`), serialized writes via `LockService.getScriptLock()`, and timestamp/log guards so repeated trigger runs never create duplicate cycles, completion records, or alert emails.
+
+---
+
+## 6. Operating & Verification Commands
+
+- **Inside Google Sheets (`AI Operations Tracker` menu):**
+  - `Initialize / Reset Workbook` — Rebuilds/resets sheets, formulas, chart, formatting, and protections.
+  - `Sync Pending Cycles Now` — Manually runs cycle rollover and status updates.
+  - `Run SLA & Escalation Check` — Manually evaluates Stage 1 / Stage 2 SLAs.
+  - `Install Automatic Triggers` — Schedules `runScheduledAutomation` every 30 minutes.
+  - `Run All 8 Verification Tests` — Executes Tests 1–8 on the live sheet and updates **`Test Report`**.
+- **Push Updates From This Folder (`clasp`):**
+  ```bash
+  clasp push -f
+  ```
+- **Run Offline Unit Verification:**
   ```bash
   npm test
   ```
