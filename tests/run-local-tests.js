@@ -61,6 +61,22 @@ function main() {
   }
   console.log('[PASS] Google Sheets Date-typed Due Date/Time cell compatibility verified.');
 
+  const filterCheck = vm.runInContext(`
+    (function() {
+      var sh = SheetRepository.getSheet(Config.SHEETS.PENDING_TASKS);
+      handlePendingEmployeeFilter(sh, 'Employee B');
+      var setCrit = sh.getFilter()._criteria[4];
+      handlePendingEmployeeFilter(sh, 'All Employees');
+      var cleared = !sh.getFilter()._criteria[4];
+      return Boolean(setCrit && setCrit.value === 'Employee B' && cleared);
+    })()
+  `, context);
+  if (!filterCheck) {
+    console.error('[FAIL] Pending Tasks Employee Filter dropdown check failed.');
+    process.exit(1);
+  }
+  console.log('[PASS] Pending Tasks 1-click Employee Filter dropdown verified.');
+
   if (summary.failed > 0) {
     process.exit(1);
   }

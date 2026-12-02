@@ -49,10 +49,10 @@ AiOperations/
 ## 3. Google Sheet Tabs & Design
 
 1. **`Pending Tasks`** *(Employee Single-Point Operating View)*
-   - Built-in AutoFilter on Row 7 allows filtering by `Assigned To`.
-   - Employees enter `Ticket ID / Proof` (Portal tasks) or check `Mark Done` (Daily tasks) in the highlighted blue columns without editing any other tab.
+   - Employees pick their name from the **`M5:N5` Employee Filter dropdown** (or row 7 AutoFilter) to view only their tasks in place, and can launch mobile check-in from **`O5` (`Open 1-Click Check-In`)**.
+   - Employees enter `Ticket ID / Proof` (Portal tasks), check `Mark Done` (Daily tasks), or enter a WhatsApp update note directly in the blue columns without switching sheets.
    - `onEdit` automatically stamps `Completed By`, `Completed At`, `Verification Status`, appends to `Completion Log`, updates `Task Master` (`Next Due Date`), and refreshes `Manager Dashboard`.
-   - Formula and system-managed columns are protected with warning-only locks.
+   - Manager-only and internal SLA columns (`P:S`) are hidden on `Pending Tasks` to keep the employee interface clutter-free, and formula/system columns are protected with warning-only locks.
 2. **`Manager Dashboard`**
    - Top KPI bar displays **Total Tasks**, **Pending / Due**, **Completed**, **Overdue**, **Escalated**, and **Completion %**.
    - Team Summary matrix shows employee-wise pending, overdue, escalated, acknowledged, and completed counts plus completion %.

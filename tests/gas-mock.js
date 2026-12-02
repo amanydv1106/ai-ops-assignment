@@ -93,7 +93,12 @@ function createGasMock() {
       insertCheckboxes: () => api,
       merge: () => api,
       createFilter: () => {
-        sheetObj._filter = { remove: () => { sheetObj._filter = null; } };
+        sheetObj._filter = {
+          _criteria: {},
+          setColumnFilterCriteria: (col, crit) => { sheetObj._filter._criteria[col] = crit; },
+          removeColumnFilterCriteria: (col) => { delete sheetObj._filter._criteria[col]; },
+          remove: () => { sheetObj._filter = null; }
+        };
         return sheetObj._filter;
       },
       setBackground: () => api,
@@ -160,6 +165,7 @@ function createGasMock() {
       setHiddenGridlines: () => sheetObj,
       setRowHeight: () => sheetObj,
       setColumnWidth: () => sheetObj,
+      hideColumns: () => sheetObj,
       setFrozenRows: () => sheetObj,
       getCharts: () => [],
       getProtections: () => [],
@@ -228,6 +234,9 @@ function createGasMock() {
       BorderStyle: { SOLID: 'SOLID' },
       newConditionalFormatRule: makeRuleBuilder,
       newDataValidation: makeValidationBuilder,
+      newFilterCriteria: () => ({
+        whenTextEqualTo: (v) => ({ value: v, build: () => ({ value: v }) })
+      }),
       getUi: () => ({ createMenu: () => ({ addItem: () => ({}), addSeparator: () => ({}), addToUi: () => {} }) })
     },
     Utilities: {

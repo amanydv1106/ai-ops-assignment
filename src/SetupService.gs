@@ -312,6 +312,57 @@ const SetupService = (function () {
           .setBorder(true, true, true, true, false, false, T.BORDER, SpreadsheetApp.BorderStyle.SOLID);
       });
 
+      // Employee View Filter Dropdown (M4:N5) so employees can isolate their own rows in 1 click
+      sheet.getRange(4, 13, 1, 2).merge()
+        .setValue('FILTER BY EMPLOYEE')
+        .setBackground('#EFF6FF')
+        .setFontColor(T.INDIGO)
+        .setFontFamily(T.FONT_FAMILY)
+        .setFontSize(9)
+        .setFontWeight('bold')
+        .setHorizontalAlignment('center')
+        .setVerticalAlignment('middle');
+
+      const empFilterRange = sheet.getRange(5, 13, 1, 2).merge()
+        .setValue('All Employees')
+        .setBackground(T.WHITE)
+        .setFontColor(T.NAVY)
+        .setFontFamily(T.FONT_FAMILY)
+        .setFontSize(11)
+        .setFontWeight('bold')
+        .setHorizontalAlignment('center')
+        .setVerticalAlignment('middle');
+      const empNames = ['All Employees'].concat(
+        Config.DEFAULT_TASKS.map(function (t) { return t[2]; })
+      );
+      const empFilterRule = SpreadsheetApp.newDataValidation()
+        .requireValueInList(empNames, true)
+        .build();
+      empFilterRange.setDataValidation(empFilterRule);
+      sheet.getRange(4, 13, 2, 2)
+        .setBorder(true, true, true, true, true, true, T.BORDER, SpreadsheetApp.BorderStyle.SOLID);
+
+      // 1-Click Mobile Daily Check-In Link (O4:O5)
+      sheet.getRange(4, 15).setValue('DAILY CHECK-IN')
+        .setBackground('#F0FDFA')
+        .setFontColor('#0F766E')
+        .setFontFamily(T.FONT_FAMILY)
+        .setFontSize(9)
+        .setFontWeight('bold')
+        .setHorizontalAlignment('center')
+        .setVerticalAlignment('middle');
+      sheet.getRange(5, 15)
+        .setFormula('=IFERROR(HYPERLINK(VLOOKUP("WEB_APP_URL",Settings!A5:B20,2,FALSE)&"?action=checkin","Open 1-Click Check-In"),"")')
+        .setBackground('#F0FDFA')
+        .setFontColor('#0F766E')
+        .setFontFamily(T.FONT_FAMILY)
+        .setFontSize(10)
+        .setFontWeight('bold')
+        .setHorizontalAlignment('center')
+        .setVerticalAlignment('middle');
+      sheet.getRange(4, 15, 2, 1)
+        .setBorder(true, true, true, true, true, true, T.BORDER, SpreadsheetApp.BorderStyle.SOLID);
+
       styleTableHeader(sheet, Config.LAYOUT.PENDING_HEADER_ROW, headers, T.INDIGO);
 
       applyAlternatingBanding(sheet, 8, 200, headers.length);
@@ -338,7 +389,15 @@ const SetupService = (function () {
       widths.forEach(function (w, i) { sheet.setColumnWidth(i + 1, w); });
 
       applyStatusConditionalFormatting(sheet, 'H8:H200', 'O8:O200');
-      protectWarningRange(sheet.getRange('A4:S7'), 'System KPIs and table headers');
+      // Hide manager/internal SLA columns (P:S) on the employee sheet; managers use Manager Dashboard
+      if (typeof sheet.showColumns === 'function') {
+        sheet.showColumns(1, headers.length);
+      }
+      if (typeof sheet.hideColumns === 'function') {
+        sheet.hideColumns(16, 4);
+      }
+      protectWarningRange(sheet.getRange('A4:L7'), 'System KPIs and table headers');
+      protectWarningRange(sheet.getRange('O4:S7'), 'System links and table headers');
       protectWarningRange(sheet.getRange('A8:I200'), 'System-managed task cycle fields');
       protectWarningRange(sheet.getRange('L8:O200'), 'System-managed completion and alert fields');
       protectWarningRange(sheet.getRange('Q8:S200'), 'System-managed SLA timestamps');
