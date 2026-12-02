@@ -18,7 +18,7 @@ A Google Sheets and Google Apps Script automation system for tracking recurring 
 ## 2. Project Structure
 
 ```text
-Assignment/
+AiOperations/
 ├── .clasp.json                  # Bound Google Apps Script & Spreadsheet project IDs
 ├── .gitignore                   # Git ignore rules
 ├── package.json                 # Local test script (`npm test`)
