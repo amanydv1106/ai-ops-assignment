@@ -4,16 +4,16 @@
     <base target="_top" />
     <style>
       :root {
-        --sidebar-bg: #0B1120;
-        --sidebar-hover: rgba(255, 255, 255, 0.07);
-        --sidebar-active: linear-gradient(135deg, #4F46E5, #0EA5E9);
-        --canvas: #F4F6FB;
+        --sidebar-bg: #0F172A;
+        --sidebar-hover: rgba(255, 255, 255, 0.08);
+        --sidebar-active: #1E3A8A;
+        --canvas: #F8FAFC;
         --surface: #FFFFFF;
-        --surface-soft: #F8FAFC;
+        --surface-soft: #F1F5F9;
         --border: #E2E8F0;
         --text: #0F172A;
         --muted: #64748B;
-        --indigo: #4F46E5;
+        --indigo: #1E3A8A;
       }
       * { box-sizing: border-box; }
       body {
@@ -21,14 +21,15 @@
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         background: var(--canvas);
         color: var(--text);
-        line-height: 1.4;
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
       }
       .app { display: flex; min-height: 100vh; }
       .sidebar {
-        width: 236px;
+        width: 224px;
         background: var(--sidebar-bg);
         color: #E2E8F0;
-        padding: 22px 14px;
+        padding: 20px 14px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -40,33 +41,33 @@
       .brand {
         display: flex;
         align-items: center;
-        gap: 11px;
-        padding: 4px 8px 20px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        margin-bottom: 16px;
+        gap: 10px;
+        padding: 4px 8px 18px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 14px;
       }
       .brand-mark {
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
-        background: linear-gradient(135deg, #6366F1, #06B6D4);
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: #1E3A8A;
+        border: 1px solid rgba(255, 255, 255, 0.2);
         display: flex;
         align-items: center;
         justify-content: center;
         font-weight: 800;
-        font-size: 14px;
+        font-size: 13px;
         color: #FFFFFF;
-        box-shadow: 0 6px 16px rgba(79, 70, 229, 0.4);
       }
-      .brand-title { font-size: 15px; font-weight: 800; color: #FFFFFF; }
+      .brand-title { font-size: 14px; font-weight: 700; color: #FFFFFF; }
       .brand-tag { font-size: 11px; color: #94A3B8; }
       .nav { display: flex; flex-direction: column; gap: 4px; }
       .nav-item {
         border: none;
         background: transparent;
         color: #94A3B8;
-        padding: 10px 12px;
-        border-radius: 10px;
+        padding: 9px 12px;
+        border-radius: 8px;
         font-size: 13px;
         font-weight: 600;
         text-align: left;
@@ -76,11 +77,7 @@
         justify-content: space-between;
       }
       .nav-item:hover { background: var(--sidebar-hover); color: #FFFFFF; }
-      .nav-item.active {
-        background: var(--sidebar-active);
-        color: #FFFFFF;
-        box-shadow: 0 6px 14px rgba(79, 70, 229, 0.35);
-      }
+      .nav-item.active { background: var(--sidebar-active); color: #FFFFFF; }
       .nav-count {
         font-size: 11px;
         padding: 2px 7px;
@@ -90,7 +87,7 @@
       }
       .sidebar-foot {
         padding: 12px;
-        border-radius: 12px;
+        border-radius: 10px;
         background: rgba(255, 255, 255, 0.05);
         border: 1px solid rgba(255, 255, 255, 0.08);
         font-size: 12px;
@@ -100,8 +97,7 @@
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background: #10B981;
-        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+        background: #16A34A;
         margin-right: 6px;
       }
       .main {
@@ -119,93 +115,70 @@
         flex-wrap: wrap;
         gap: 12px;
       }
-      .page-title { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+      .page-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin: 0; color: #0F172A; }
       .top-right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
       .clock-chip {
         background: #FFFFFF;
         border: 1px solid var(--border);
         border-radius: 999px;
-        padding: 7px 14px;
+        padding: 6px 12px;
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 600;
+        color: #334155;
         display: inline-flex;
         align-items: center;
       }
       .btn {
         border: none;
-        border-radius: 10px;
+        border-radius: 8px;
         padding: 8px 14px;
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 600;
         cursor: pointer;
         text-decoration: none;
         display: inline-flex;
         align-items: center;
         gap: 6px;
       }
-      .btn-primary { background: linear-gradient(135deg, #4F46E5, #6366F1); color: #FFFFFF; }
-      .btn-emerald { background: linear-gradient(135deg, #059669, #10B981); color: #FFFFFF; }
-      .btn-cyan { background: linear-gradient(135deg, #0891B2, #06B6D4); color: #FFFFFF; }
+      .btn-primary { background: #1E3A8A; color: #FFFFFF; }
+      .btn-teal { background: #0F766E; color: #FFFFFF; }
+      .btn-emerald { background: #16A34A; color: #FFFFFF; }
       .btn-amber { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
       .btn-soft { background: #FFFFFF; color: var(--text); border: 1px solid var(--border); }
-      .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
-
-      .pipeline { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-      .stage {
-        background: #FFFFFF;
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 13px 14px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-      .stage.s-alert { border-color: #FCD34D; background: linear-gradient(135deg, #FFFFFF, #FFFBEB); }
-      .stage.s-esc { border-color: #FDA4AF; background: linear-gradient(135deg, #FFFFFF, #FFF1F2); }
-      .stage.s-done { border-color: #6EE7B7; background: linear-gradient(135deg, #FFFFFF, #ECFDF5); }
-      .stage-kicker { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-      .stage-name { font-size: 13px; font-weight: 700; margin-top: 2px; }
-      .stage-val { font-size: 20px; font-weight: 800; }
+      .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
+      .btn:hover { opacity: 0.92; }
 
       .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
       .kpi {
         background: #FFFFFF;
         border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 16px 18px;
-        position: relative;
-        overflow: hidden;
-        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        border-top: 3px solid #1E3A8A;
+        border-radius: 12px;
+        padding: 14px 16px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
       }
-      .kpi::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
-      .kpi-indigo::before { background: linear-gradient(90deg, #4F46E5, #06B6D4); }
-      .kpi-amber::before { background: linear-gradient(90deg, #F59E0B, #FB923C); }
-      .kpi-rose::before { background: linear-gradient(90deg, #E11D48, #F43F5E); }
-      .kpi-emerald::before { background: linear-gradient(90deg, #059669, #34D399); }
-      .kpi-top { display: flex; justify-content: space-between; align-items: center; }
-      .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); }
-      .kpi-icon { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; }
-      .ki-indigo { background: #EEF2FF; color: #4F46E5; }
-      .ki-amber { background: #FEF3C7; color: #D97706; }
-      .ki-rose { background: #FFE4E6; color: #E11D48; }
-      .ki-emerald { background: #D1FAE5; color: #059669; }
-      .kpi-val { font-size: 30px; font-weight: 800; margin-top: 8px; }
-      .kpi-chip { font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 4px; }
+      .kpi-yellow { border-top-color: #EAB308; }
+      .kpi-red { border-top-color: #DC2626; }
+      .kpi-orange { border-top-color: #EA580C; }
+      .kpi-green { border-top-color: #16A34A; }
+      .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+      .kpi-val { font-size: 28px; font-weight: 800; margin-top: 6px; color: var(--text); }
+      .kpi-chip { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
       .card {
         background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: 16px;
+        border-radius: 12px;
         padding: 18px 20px;
-        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
       }
-      .card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-      .card-title { font-size: 15px; font-weight: 800; margin: 0; }
+      .card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+      .card-title { font-size: 15px; font-weight: 700; margin: 0; color: #0F172A; }
       .filters { display: flex; gap: 6px; flex-wrap: wrap; }
       .pill-btn {
         background: var(--surface-soft);
         border: 1px solid var(--border);
-        color: var(--muted);
+        color: #475569;
         border-radius: 999px;
         padding: 5px 12px;
         font-size: 12px;
@@ -217,46 +190,49 @@
       table { width: 100%; border-collapse: collapse; font-size: 13px; }
       th {
         text-align: left;
-        padding: 10px 12px;
-        background: var(--surface-soft);
-        color: var(--muted);
+        padding: 9px 11px;
+        background: #1E3A8A;
+        color: #FFFFFF;
         font-size: 11px;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
-        border-bottom: 1px solid var(--border);
+        letter-spacing: 0.04em;
         white-space: nowrap;
       }
-      td { padding: 11px 12px; border-bottom: 1px solid #F1F5F9; vertical-align: middle; }
+      th:first-child { border-top-left-radius: 7px; }
+      th:last-child { border-top-right-radius: 7px; }
+      td { padding: 10px 11px; border-bottom: 1px solid #EEF2F7; vertical-align: middle; }
+      tbody tr:nth-child(even) { background: #F8FAFC; }
       tbody tr:last-child td { border-bottom: none; }
       .avatar {
         display: inline-flex; align-items: center; justify-content: center;
-        width: 26px; height: 26px; border-radius: 8px; font-size: 11px; font-weight: 800; margin-right: 7px;
+        width: 24px; height: 24px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-right: 7px;
       }
       .av-0 { background: #E0E7FF; color: #3730A3; }
       .av-1 { background: #CFFAFE; color: #155E75; }
       .av-2 { background: #FCE7F3; color: #9D174D; }
       .av-3 { background: #FEF3C7; color: #92400E; }
-      .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-      .b-due { background: #E0F2FE; color: #0369A1; }
-      .b-over { background: #FEF3C7; color: #B45309; }
-      .b-esc { background: #FFE4E6; color: #BE123C; }
-      .b-done { background: #D1FAE5; color: #047857; }
+      .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+      .b-pending { background: #FEF9C3; color: #854D0E; }
+      .b-over { background: #FEE2E2; color: #991B1B; }
+      .b-esc { background: #FFEDD5; color: #9A3412; }
+      .b-done { background: #DCFCE7; color: #166534; }
       .b-none { background: #F1F5F9; color: #475569; }
       .inline-form { display: flex; gap: 6px; align-items: center; }
       input[type="text"] {
-        padding: 6px 10px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 12px; width: 145px; background: #F8FAFC;
+        padding: 6px 10px; border: 1px solid #CBD5E1; border-radius: 7px; font-size: 12px; width: 155px; background: #FFFFFF;
       }
+      input[type="text"]:focus { outline: none; border-color: #1E3A8A; }
       .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-      .empty { text-align: center; color: var(--muted); padding: 20px; font-size: 13px; }
+      .empty { text-align: center; color: var(--muted); padding: 18px; font-size: 13px; background: #F8FAFC; border-radius: 8px; }
       .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #475569; }
       .hidden { display: none !important; }
       .toast {
-        position: fixed; bottom: 20px; right: 20px; background: #0B1120; color: #FFFFFF;
-        padding: 11px 16px; border-radius: 12px; font-size: 13px; display: none; z-index: 50;
+        position: fixed; bottom: 20px; right: 20px; background: #0F172A; color: #FFFFFF;
+        padding: 11px 16px; border-radius: 10px; font-size: 13px; display: none; z-index: 50;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2);
       }
-      @media (max-width: 1100px) {
-        .pipeline { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      @media (max-width: 1060px) {
         .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .grid-2 { grid-template-columns: 1fr; }
       }
@@ -275,8 +251,8 @@
           <div class="brand">
             <div class="brand-mark">AI</div>
             <div>
-              <div class="brand-title">AI Operations</div>
-              <div class="brand-tag">Control Center</div>
+              <div class="brand-title">Allo Innoware</div>
+              <div class="brand-tag">Ops Task Tracker</div>
             </div>
           </div>
           <nav class="nav">
@@ -310,18 +286,19 @@
 
       <main class="main">
         <header class="topbar">
-          <h1 class="page-title">AI Operations Dashboard</h1>
+          <h1 class="page-title">Recurring Task Operations</h1>
           <div class="top-right">
             <span id="clockPill" class="clock-chip"><span class="live-dot"></span>Live</span>
-            <button class="btn btn-primary" onclick="runSyncAndSla()">Sync &amp; Evaluate SLAs</button>
-            <a class="btn btn-cyan" href="?action=checkin">1-Click Check-In</a>
+            <button class="btn btn-primary" onclick="runSyncAndSla()">Sync &amp; Check SLAs</button>
+            <? if (webAppUrl) { ?>
+              <a class="btn btn-teal" href="<?= webAppUrl ?>?action=checkin" target="_top">1-Click Check-In</a>
+            <? } ?>
             <? if (sheetUrl) { ?>
               <a class="btn btn-soft" href="<?= sheetUrl ?>" target="_blank">Open Sheet</a>
             <? } ?>
           </div>
         </header>
 
-        <section id="pipelineGrid" class="pipeline"></section>
         <section id="kpiGrid" class="kpi-grid"></section>
 
         <section id="sec-pending" class="card">
@@ -382,11 +359,11 @@
       }
       function statusBadge(st) {
         var cls = 'b-none';
-        if (st === 'Due Today') cls = 'b-due';
-        else if (st === 'Overdue' || st === 'Manager Alerted' || st === 'Manager Alert') cls = 'b-over';
-        else if (st === 'Escalated' || st === 'Escalated to Leadership' || st === 'Leadership Escalation' || st === 'Action Needed') cls = 'b-esc';
+        if (st === 'Pending' || st === 'Due Today') cls = 'b-pending';
+        else if (st === 'Overdue' || st === 'Manager Alerted' || st === 'Manager Alert' || st === 'Action Needed') cls = 'b-over';
+        else if (st === 'Escalated' || st === 'Escalated to Leadership' || st === 'Leadership Escalation') cls = 'b-esc';
         else if (st === 'Completed' || st === 'Manager Acknowledged' || st === 'On Track' || st === 'On Time' || st === 'Resolved After Alert') cls = 'b-done';
-        return '<span class="badge ' + cls + '">● ' + esc(st || 'None') + '</span>';
+        return '<span class="badge ' + cls + '">' + esc(st || 'None') + '</span>';
       }
       function setSection(sec, btnEl) {
         document.querySelectorAll('.nav-item').forEach(function (b) { b.classList.remove('active'); });
@@ -409,7 +386,6 @@
         document.getElementById('navSchedCount').textContent = state.taskMaster.length;
         document.getElementById('navLogsCount').textContent = state.escalationLog.length + state.completionLog.length;
 
-        renderPipeline();
         renderKpis();
         renderPending();
         renderTeamAndQueue();
@@ -417,30 +393,18 @@
         renderLogs();
       }
 
-      function renderPipeline() {
-        var k = state.kpis;
-        var stages = [
-          { kicker: '01 • Rules', name: 'Task Master', val: k.activeTasks, cls: '' },
-          { kicker: '02 • Active', name: 'Pending', val: k.openCycles, cls: '' },
-          { kicker: '03 • +1h SLA', name: 'Alerted', val: k.managerAlerts, cls: k.managerAlerts > 0 ? 's-alert' : '' },
-          { kicker: '04 • +4h/24h', name: 'Escalated', val: k.leadershipEscalations, cls: k.leadershipEscalations > 0 ? 's-esc' : '' },
-          { kicker: '05 • Rollover', name: 'Completed', val: k.completedTotal, cls: k.completedTotal > 0 ? 's-done' : '' }
-        ];
-        document.getElementById('pipelineGrid').innerHTML = stages.map(function (s) {
-          return '<div class="stage ' + s.cls + '"><div><div class="stage-kicker">' + esc(s.kicker) + '</div><div class="stage-name">' + esc(s.name) + '</div></div><div class="stage-val">' + esc(s.val) + '</div></div>';
-        }).join('');
-      }
-
       function renderKpis() {
         var k = state.kpis;
+        var totalTracked = k.completedTotal + k.openCycles;
+        var pct = totalTracked > 0 ? Math.round((k.completedTotal / totalTracked) * 100) + '%' : '0%';
         var cards = [
-          { label: 'Open Cycles', val: k.openCycles, chip: k.dueToday + ' due today', cls: 'kpi-indigo', icls: 'ki-indigo', icon: '◷' },
-          { label: 'Overdue', val: k.overdue, chip: k.managerAlerts + ' alert(s)', cls: 'kpi-amber', icls: 'ki-amber', icon: '!' },
-          { label: 'Escalated', val: k.escalated, chip: k.leadershipEscalations + ' notice(s)', cls: 'kpi-rose', icls: 'ki-rose', icon: '▲' },
-          { label: 'Completed', val: k.completedTotal, chip: k.completedInView + ' in view', cls: 'kpi-emerald', icls: 'ki-emerald', icon: '✓' }
+          { label: 'Pending / Due', val: k.dueToday, chip: k.openCycles + ' open cycle(s)', cls: 'kpi-yellow' },
+          { label: 'Overdue', val: k.overdue, chip: k.managerAlerts + ' manager alert(s)', cls: 'kpi-red' },
+          { label: 'Escalated', val: k.escalated, chip: k.leadershipEscalations + ' leadership notice(s)', cls: 'kpi-orange' },
+          { label: 'Completed', val: k.completedTotal, chip: pct + ' completion rate', cls: 'kpi-green' }
         ];
         document.getElementById('kpiGrid').innerHTML = cards.map(function (c) {
-          return '<div class="kpi ' + c.cls + '"><div class="kpi-top"><span class="kpi-label">' + esc(c.label) + '</span><span class="kpi-icon ' + c.icls + '">' + c.icon + '</span></div><div class="kpi-val">' + esc(c.val) + '</div><div class="kpi-chip">' + esc(c.chip) + '</div></div>';
+          return '<div class="kpi ' + c.cls + '"><div class="kpi-label">' + esc(c.label) + '</div><div class="kpi-val">' + esc(c.val) + '</div><div class="kpi-chip">' + esc(c.chip) + '</div></div>';
         }).join('');
       }
 
@@ -463,13 +427,14 @@
         rows.forEach(function (r, idx) {
           var actionHtml = '';
           if (r.status === 'Completed') {
-            actionHtml = '<span style="color:#047857;font-weight:700;">' + esc(r.ticketIdProof) + '</span>';
+            actionHtml = '<div style="color:#166534;font-weight:700;">' + esc(r.ticketIdProof) + '</div>' +
+              '<div style="font-size:11px;color:var(--muted);">' + esc(r.verificationStatus) + '</div>';
           } else if (r.requiredProof === 'Ticket ID') {
             actionHtml = '<div class="inline-form"><input type="text" id="proof_' + esc(r.cycleId) + '" placeholder="Ticket ID" />' +
               '<button class="btn btn-primary btn-sm" onclick="completeTicket(\'' + esc(r.cycleId) + '\')">Complete</button></div>';
           } else {
-            actionHtml = '<div class="inline-form"><input type="text" id="proof_' + esc(r.cycleId) + '" placeholder="Optional note" />' +
-              '<button class="btn btn-cyan btn-sm" onclick="completeDaily(\'' + esc(r.cycleId) + '\')">Check-In</button></div>';
+            actionHtml = '<div class="inline-form"><input type="text" id="proof_' + esc(r.cycleId) + '" placeholder="WA summary / link" />' +
+              '<button class="btn btn-teal btn-sm" onclick="completeDaily(\'' + esc(r.cycleId) + '\')">1-Click Done</button></div>';
           }
           if (r.status !== 'Completed' && r.managerAlertSentAt && !r.managerAck) {
             actionHtml += '<div style="margin-top:6px;"><button class="btn btn-amber btn-sm" onclick="ackTask(\'' + esc(r.cycleId) + '\')">Manager Ack</button></div>';
@@ -494,7 +459,7 @@
         var qHtml = '<table><thead><tr><th>Overdue Item</th><th>Overdue</th><th>Status</th><th>Action</th></tr></thead><tbody>';
         state.managerQueue.forEach(function (q) {
           var btn = q.managerAck
-            ? '<span style="color:#047857;font-weight:700;">' + esc(q.ackTimestamp) + '</span>'
+            ? '<span style="color:#166534;font-weight:700;">' + esc(q.ackTimestamp) + '</span>'
             : '<button class="btn btn-emerald btn-sm" onclick="ackTask(\'' + esc(q.cycleId) + '\')">Acknowledge</button>';
           qHtml += '<tr><td><strong>' + esc(q.taskName) + '</strong><div class="mono">' + esc(q.cycleId) + '</div></td><td>' + esc(q.hoursOverdue) + 'h</td><td>' + statusBadge(q.alertAckStatus) + '</td><td>' + btn + '</td></tr>';
         });
@@ -525,9 +490,9 @@
         if (!state.completionLog.length) {
           document.getElementById('completionWrap').innerHTML = '<div class="empty">No completed cycles yet.</div>';
         } else {
-          var cHtml = '<table><thead><tr><th>Time</th><th>Task</th><th>Proof</th><th>SLA</th></tr></thead><tbody>';
+          var cHtml = '<table><thead><tr><th>Time</th><th>Task</th><th>Proof</th><th>Verification</th><th>SLA</th></tr></thead><tbody>';
           state.completionLog.forEach(function (c) {
-            cHtml += '<tr><td class="mono">' + esc(c.completedAt) + '</td><td>' + esc(c.taskName) + '</td><td class="mono">' + esc(c.ticketIdProof) + '</td><td>' + statusBadge(c.slaStatus) + '</td></tr>';
+            cHtml += '<tr><td class="mono">' + esc(c.completedAt) + '</td><td>' + esc(c.taskName) + '</td><td class="mono">' + esc(c.ticketIdProof) + '</td><td>' + esc(c.verificationStatus) + '</td><td>' + statusBadge(c.slaStatus) + '</td></tr>';
           });
           cHtml += '</tbody></table>';
           document.getElementById('completionWrap').innerHTML = cHtml;
@@ -552,7 +517,7 @@
       function completeDaily(cycleId) {
         var val = document.getElementById('proof_' + cycleId).value || 'WhatsApp update confirmed (Dashboard)';
         google.script.run.withSuccessHandler(function (res) {
-          if (res && res.ok) reloadData('Confirmed "' + res.taskName + '" • Next due: ' + res.nextDueDate);
+          if (res && res.ok) reloadData('Confirmed "' + res.taskName + '" • ' + res.verificationStatus);
           else showToast((res && res.error) || 'Unable to complete task.');
         }).completeTaskFromDashboard(cycleId, val, null);
       }

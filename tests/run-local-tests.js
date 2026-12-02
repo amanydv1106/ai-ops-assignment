@@ -34,8 +34,9 @@ function main() {
       var dashPage = doGet({ parameter: { action: 'dashboard' } });
       var rows = SheetRepository.readTable(Config.SHEETS.PENDING_TASKS, Config.LAYOUT.PENDING_HEADER_ROW).rows;
       var row = rows.find(function(r) { return r['Cycle ID'] === cId; });
+      var dashData = WebAppHandler.getDashboardData();
       return {
-        ok: Boolean(row && row['Manager Ack'] === true && row['Manager Ack At']),
+        ok: Boolean(row && row['Manager Ack'] === true && row['Manager Ack At'] && dashData.taskMaster.length === 4),
         title: page.getTitle(),
         dashTitle: dashPage.getTitle()
       };

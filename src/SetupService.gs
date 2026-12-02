@@ -237,9 +237,9 @@ const SetupService = (function () {
         .setFontSize(10)
         .setVerticalAlignment('middle');
 
-      // Checkboxes for Working Days Only (col 7) and Active (col 14)
-      sheet.getRange(startRow, 7, 25, 1).insertCheckboxes();
-      sheet.getRange(startRow, 14, 25, 1).insertCheckboxes();
+      // Checkboxes only on active task rows so empty rows stay clean
+      sheet.getRange(startRow, 7, rows.length, 1).insertCheckboxes();
+      sheet.getRange(startRow, 14, rows.length, 1).insertCheckboxes();
       sheet.getRange(startRow, 7, rows.length, 1).setValues(rows.map(function (r) { return [r[6]]; }));
       sheet.getRange(startRow, 14, rows.length, 1).setValues(rows.map(function (r) { return [r[13]]; }));
 

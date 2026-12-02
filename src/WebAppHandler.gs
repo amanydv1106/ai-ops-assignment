@@ -22,8 +22,9 @@ const WebAppHandler = (function () {
     const template = HtmlService.createTemplateFromFile('Dashboard');
     template.initialDataJson = JSON.stringify(getDashboardData());
     template.sheetUrl = getSheetUrl();
+    template.webAppUrl = getWebAppUrl();
     return template.evaluate()
-      .setTitle('AI Operations — Operations Dashboard')
+      .setTitle('Allo Innoware — Operations Dashboard')
       .addMetaTag('viewport', 'width=device-width, initial-scale=1');
   }
 
@@ -66,8 +67,9 @@ const WebAppHandler = (function () {
     template.preselectedTaskId = String(params.taskId || '').trim();
     template.tasksJson = JSON.stringify(TaskService.getOpenDailyTasks());
     template.sheetUrl = getSheetUrl();
+    template.webAppUrl = getWebAppUrl();
     return template.evaluate()
-      .setTitle('AI Operations — Daily Update Check-In')
+      .setTitle('Allo Innoware — Daily Update Check-In')
       .addMetaTag('viewport', 'width=device-width, initial-scale=1');
   }
 
@@ -140,8 +142,10 @@ const WebAppHandler = (function () {
       };
     });
 
-    const taskMaster = masterTable.rows.map(function (r) {
-      return {
+    const taskMaster = masterTable.rows
+      .filter(function (r) { return String(r['Task ID'] || '').trim() !== ''; })
+      .map(function (r) {
+        return {
         taskId: String(r['Task ID'] || ''),
         taskName: String(r['Task Name'] || ''),
         assignedTo: String(r['Assigned To'] || ''),
@@ -300,6 +304,20 @@ const WebAppHandler = (function () {
   function getSheetUrl() {
     try {
       return SheetRepository.getSpreadsheet().getUrl();
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function getWebAppUrl() {
+    try {
+      const settings = SheetRepository.getSettings();
+      const configured = String(settings.WEB_APP_URL || '').trim();
+      if (configured) return configured;
+      if (typeof ScriptApp !== 'undefined' && typeof ScriptApp.getService === 'function') {
+        return String(ScriptApp.getService().getUrl() || '').trim();
+      }
+      return '';
     } catch (e) {
       return '';
     }
